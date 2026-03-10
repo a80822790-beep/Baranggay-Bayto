@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>BARANGAY BAYTO | Official Portal</title>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--primary: #0f172a; --accent: #2563eb; --bg: #f8fafc;
+			--white: #ffffff; --text: #334155; --success: #059669; --danger: #dc2626;
+		}
+
+		* { font-family: 'Inter', sans-serif; box-sizing: border-box; transition: all 0.2s ease; }
+		body { background: var(--bg); color: var(--text); margin: 0; overflow-x: hidden; }
+		.hidden { display: none !important; }
+
+		/* PROFESSIONAL LOGIN */
+		#login-page { 
+			height: 100vh; display: flex; justify-content: center; align-items: center; 
+			background: radial-gradient(circle at top right, #1e3a8a, #0f172a);
+		}
+		.login-card { 
+			background: var(--white); padding: 40px; border-radius: 20px; width: 90%; max-width: 400px; 
+			box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); text-align: center;
+		}
+
+		/* HEADER & NAVIGATION */
+		header { 
+			background: var(--primary); color: white; padding: 1rem 5%; 
+			display: flex; justify-content: space-between; align-items: center;
+			position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+		}
+		.main-layout { display: flex; min-height: calc(100vh - 70px); }
+		
+		/* SIDEBAR */
+		.sidebar { 
+			width: 280px; background: var(--white); border-right: 1px solid #e2e8f0; 
+			padding: 20px; display: flex; flex-direction: column; 
+		}
+		@media (max-width: 768px) {
+			.main-layout { flex-direction: column; }
+			.sidebar { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; }
+		}
+
+		.btn { 
+			padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; 
+			font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center;
+		}
+		.purok-btn { 
+			width: 100%; padding: 14px; margin-bottom: 8px; border-radius: 10px;
+			background: #f1f5f9; text-align: left; border: 1px solid transparent;
+		}
+		.purok-btn.active { background: var(--accent); color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+		.btn-add { background: var(--success); color: white; width: 100%; margin-top: 10px; }
+
+		.content { flex: 1; padding: 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+		.search-bar { 
+			width: 100%; padding: 15px 20px; border-radius: 12px; border: 1px solid #cbd5e1;
+			font-size: 16px; margin-bottom: 25px; background: var(--white);
+		}
+
+		.table-container { background: var(--white); border-radius: 15px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+		table { width: 100%; border-collapse: collapse; }
+		th { background: #f8fafc; padding: 18px; text-align: left; font-size: 12px; text-transform: uppercase; color: #64748b; }
+		td { padding: 18px; border-top: 1px solid #f1f5f9; font-size: 15px; }
+		tr:hover td { background: #fbfcfe; cursor: pointer; }
+
+		.modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 15px; }
+		.modal-content { background: white; padding: 35px; border-radius: 20px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+		
+		.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+		label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 5px; display: block; }
+		input, select, textarea { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+		
+		.log-card { 
+			background: #f1f5f9; padding: 15px; border-radius: 10px; margin-top: 10px; 
+			border-left: 5px solid var(--accent); font-size: 13px; position: relative;
+		}
+		.view-all-btn { 
+			font-size: 10px; color: var(--accent); background: white; border: 1px solid var(--accent);
+			padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-top: 10px; display: block; width: fit-content;
+		}
+
+		/* FAMILY MEMBER BUILDER STYLES */
+		.fam-builder { background: #f1f5f9; padding: 15px; border-radius: 10px; margin-top: 5px; }
+		.fam-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+		.chip { 
+			background: white; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 20px; 
+			font-size: 11px; font-weight: 700; cursor: pointer; 
+		}
+		.chip:hover { background: var(--accent); color: white; border-color: var(--accent); }
+		.fam-item { display: flex; gap: 5px; margin-bottom: 5px; align-items: center; }
+		.fam-item span { font-size: 11px; font-weight: 700; color: var(--accent); min-width: 60px; }
+
+		/* REPORT VIEWER STYLES */
+		.report-header { border-bottom: 2px solid var(--primary); margin-bottom: 20px; padding-bottom: 10px; text-align: center; }
+		.report-section { margin-bottom: 20px; padding: 15px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+	</style>
+</head>
+<body>
+
+	<div id="login-page">
+		<div class="login-card">
+			<h1 style="color: var(--primary); margin: 0 0 10px 0; font-weight: 800;">BARANGAY BAYTO</h1>
+			<p style="color: #64748b; font-size: 14px; margin-bottom: 30px;">Residents Data Management System</p>
+			<div style="text-align: left;">
+				<label>Authorized Role</label>
+				<select id="login-role" style="margin-bottom: 20px;">
+					<option value="Staff">Staff</option>
+					<option value="Secretary">Secretary</option>
+					<option value="Captain">Captain</option>
+					<option value="Kagawad">Kagawad</option>
+				</select>
+				<label>System Password</label>
+				<input type="password" id="login-pw" placeholder="••••">
+				<button onclick="handleLogin()" class="btn" style="background: var(--accent); color: white; width: 100%; margin-top: 25px; padding: 16px;">Access Dashboard</button>
+			</div>
+		</div>
+	</div>
+
+	<div id="dashboard" class="hidden">
+		<header>
+			<div style="font-weight: 800; letter-spacing: 1px;">BRGY. BAYTO</div>
+			<div style="display: flex; align-items: center; gap: 20px;">
+				<span id="user-role" style="font-size: 13px; font-weight: 600; opacity: 0.9;"></span>
+				<button onclick="handleLogout()" class="btn" style="background: rgba(255,255,255,0.1); color: white; font-size: 12px; border: 1px solid rgba(255,255,255,0.3);">Sign Out</button>
+			</div>
+		</header>
+
+		<div class="main-layout">
+			<aside class="sidebar">
+				<p style="font-size: 10px; font-weight: 800; color: #94a3b8; margin-bottom: 15px; letter-spacing: 1px;">NAVIGATION</p>
+				<button class="btn purok-btn active" onclick="setTab('Purok 1', this)">Purok 1</button>
+				<button class="btn purok-btn" onclick="setTab('Purok 2', this)">Purok 2</button>
+				<button class="btn purok-btn" onclick="setTab('Purok 3', this)">Purok 3</button>
+				<button class="btn purok-btn" onclick="setTab('Purok 4', this)">Purok 4</button>
+				<div style="flex-grow: 1;"></div>
+				<button onclick="openForm()" class="btn btn-add">+ New Resident</button>
+			</aside>
+
+			<main class="content">
+				<input type="text" id="searchBox" class="search-bar" placeholder="🔍 Search by name in this Purok..." onkeyup="loadData()">
+				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+					<h2 id="tab-title" style="margin: 0; color: var(--primary);">Purok 1 Records</h2>
+				</div>
+				
+				<div class="table-container">
+					<table>
+						<thead>
+							<tr><th>Full Name</th><th>Sex</th><th>Occupation</th><th style="text-align:right">Action</th></tr>
+						</thead>
+						<tbody id="resident-table"></tbody>
+					</table>
+				</div>
+			</main>
+		</div>
+	</div>
+
+	<div id="modal" class="modal hidden">
+		<div class="modal-content">
+			<div id="view-section">
+				<h2 id="v-name" style="margin-top:0; color:var(--primary);"></h2>
+				<div id="v-details" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:15px; background:#f8fafc; padding:20px; border-radius:12px; border:1px solid #e2e8f0;"></div>
+				<h3 style="margin-top:30px; font-size: 16px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px;">New Transaction</h3>
+				<div class="form-row">
+					<div style="grid-column: span 2">
+						<label>Purpose</label>
+						<select id="t-purpose" onchange="toggleBlotter()">
+							<option value="">-- Select Purpose --</option>
+							<option value="Barangay ID">Barangay ID</option>
+							<option value="Barangay Certification">Barangay Certification</option>
+							<option value="Barangay Clearance">Barangay Clearance</option>
+							<option value="Cedula">Cedula</option>
+							<option value="Blotter">Blotter (Incident)</option>
+						</select>
+					</div>
+				</div>
+				<textarea id="t-notes" class="hidden" placeholder="Type report details here..."></textarea>
+				<button onclick="saveTransaction()" class="btn" style="background: var(--accent); color: white; width: 100%; margin-top: 10px;">Record Transaction</button>
+				<div id="v-history" style="margin-top:30px;"></div>
+				<div style="margin-top:30px; display:flex; gap:10px;">
+					<button onclick="editProfile()" class="btn" style="background:#64748b; color:white; flex: 1;">Edit Profile</button>
+					<button onclick="closeModal()" class="btn" style="background:#cbd5e1; flex: 1;">Close</button>
+				</div>
+			</div>
+
+			<div id="blotter-report-view" class="hidden">
+				<div class="report-header">
+					<h2 style="margin:0;">BARANGAY BAYTO</h2>
+					<p style="margin:0; font-size:12px; opacity:0.8;">OFFICIAL INCIDENT REPORT</p>
+				</div>
+				<div class="report-section">
+					<label>Involved Party Info</label>
+					<div id="br-resident-info"></div>
+				</div>
+				<div class="report-section">
+					<label>Incident Details</label>
+					<p id="br-notes" style="line-height:1.6; white-space: pre-wrap;"></p>
+				</div>
+				<div class="report-section" style="display:grid; grid-template-columns: 1fr 1fr;">
+					<div><label>Date Logged</label><span id="br-date"></span></div>
+					<div><label>Logged By</label><span id="br-officer"></span></div>
+				</div>
+				<button onclick="backToProfile()" class="btn" style="background:var(--primary); color:white; width:100%;">Back to Profile</button>
+			</div>
+
+			<div id="form-section" class="hidden">
+				<h2 id="f-title" style="color: var(--primary); margin-top: 0;">Resident Profile</h2>
+				<div class="form-row">
+					<div style="grid-column: span 2"><label>Name</label><input type="text" id="f-name"></div>
+					<div style="grid-column: span 2"><label>Address</label><input type="text" id="f-addr"></div>
+					<div><label>Birth Date</label><input type="date" id="f-bday" onchange="calcAge()"></div>
+					<div><label>Birth Place</label><input type="text" id="f-bplace"></div>
+					<div><label>Age</label><input type="number" id="f-age"></div>
+					<div><label>Sex</label><select id="f-sex"><option>Male</option><option>Female</option></select></div>
+					<div><label>Purok</label><select id="f-purok"><option>Purok 1</option><option>Purok 2</option><option>Purok 3</option><option>Purok 4</option></select></div>
+					<div><label>Contact No.</label><input type="text" id="f-contact"></div>
+					<div style="grid-column: span 2"><label>Occupation</label><input type="text" id="f-job"></div>
+					
+					<div style="grid-column: span 2">
+						<label>Add Family Members</label>
+						<div class="fam-builder">
+							<div class="fam-chips">
+								<div class="chip" onclick="addFamInput('Father')">+ Father</div>
+								<div class="chip" onclick="addFamInput('Mother')">+ Mother</div>
+								<div class="chip" onclick="addFamInput('Husband')">+ Husband</div>
+								<div class="chip" onclick="addFamInput('Wife')">+ Wife</div>
+								<div class="chip" onclick="addFamInput('Child')">+ Child</div>
+							</div>
+							<div id="fam-list-inputs"></div>
+						</div>
+					</div>
+				</div>
+				<button onclick="submitResident()" class="btn btn-add" style="padding: 15px;">Save Resident Data</button>
+				<button onclick="closeModal()" class="btn" style="background:transparent; width: 100%; margin-top: 10px; color: #64748b;">Cancel</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		// DATA INITIALIZED AS EMPTY
+		let residents = [];
+		// If you want to clear permanent storage once:
+		localStorage.setItem('biay_final_db', JSON.stringify([]));
+
+		let sessionUser = "";
+		let activeTab = "Purok 1";
+		let activeIndex = null;
+
+		function handleLogin() {
+			const selectedRole = document.getElementById('login-role').value;
+			const typedPassword = document.getElementById('login-pw').value;
+			
+			// Password is the lowercase version of the Role name
+			if(typedPassword === selectedRole.toLowerCase()) {
+				sessionUser = selectedRole;
+				document.getElementById('user-role').innerText = "OFFICER: " + sessionUser;
+				document.getElementById('login-page').classList.add('hidden');
+				document.getElementById('dashboard').classList.remove('hidden');
+				loadData();
+			} else { alert("Access Denied: Incorrect Password for " + selectedRole); }
+		}
+
+		function handleLogout() {
+			sessionUser = ""; 
+			document.getElementById('login-pw').value = ""; 
+			document.getElementById('dashboard').classList.add('hidden');
+			document.getElementById('login-page').classList.remove('hidden');
+			window.location.reload(); 
+		}
+
+		// FAMILY MEMBER LOGIC
+		function addFamInput(role, name = "") {
+			const container = document.getElementById('fam-list-inputs');
+			const div = document.createElement('div');
+			div.className = "fam-item";
+			div.innerHTML = `
+				<span>${role}:</span>
+				<input type="text" class="fam-name-input" data-role="${role}" value="${name}" placeholder="Enter name">
+				<button onclick="this.parentElement.remove()" style="background:none; border:none; color:var(--danger); cursor:pointer;">&times;</button>
+			`;
+			container.appendChild(div);
+		}
+
+		function getFamilyData() {
+			let members = [];
+			document.querySelectorAll('.fam-item').forEach(item => {
+				const role = item.querySelector('.fam-name-input').getAttribute('data-role');
+				const name = item.querySelector('.fam-name-input').value;
+				if(name.trim() !== "") members.push(`${role}: ${name}`);
+			});
+			return members.join(", ");
+		}
+
+		function setTab(purok, btn) {
+			activeTab = purok;
+			document.querySelectorAll('.purok-btn').forEach(b => b.classList.remove('active'));
+			btn.classList.add('active');
+			document.getElementById('tab-title').innerText = purok + " Records";
+			loadData();
+		}
+
+		function loadData() {
+			const s = document.getElementById('searchBox').value.toLowerCase();
+			const table = document.getElementById('resident-table');
+			table.innerHTML = "";
+			residents.forEach((r, i) => {
+				if(r.purok === activeTab && r.name.toLowerCase().includes(s)) {
+					const tr = document.createElement('tr');
+					tr.onclick = () => viewProfile(i);
+					tr.innerHTML = `<td><strong>${r.name}</strong></td><td>${r.sex}</td><td>${r.job}</td>
+									<td style="text-align:right; color:var(--accent); font-weight:700;">View Profile &rsaquo;</td>`;
+					table.appendChild(tr);
+				}
+			});
+		}
+
+		function viewProfile(i) {
+			activeIndex = i; const r = residents[i];
+			document.getElementById('modal').classList.remove('hidden');
+			document.getElementById('view-section').classList.remove('hidden');
+			document.getElementById('form-section').classList.add('hidden');
+			document.getElementById('blotter-report-view').classList.add('hidden');
+			document.getElementById('v-name').innerText = r.name;
+			document.getElementById('v-details').innerHTML = `
+				<div><label>Address</label>${r.address}</div><div><label>Purok</label>${r.purok}</div>
+				<div><label>Birth Details</label>${r.bday} (${r.bplace})</div><div><label>Age/Sex</label>${r.age} / ${r.sex}</div>
+				<div><label>Contact</label>${r.contact}</div><div><label>Job</label>${r.job}</div>
+				<div style="grid-column:span 2"><label>Family Members</label>${r.members || 'None listed'}</div>`;
+			loadLogs();
+		}
+
+		function toggleBlotter() {
+			const p = document.getElementById('t-purpose').value;
+			document.getElementById('t-notes').className = (p === "Blotter") ? "" : "hidden";
+		}
+
+		function saveTransaction() {
+			const p = document.getElementById('t-purpose').value;
+			if(!p) return alert("Purpose required");
+			
+			const historyObj = {
+				type: p, note: document.getElementById('t-notes').value,
+				time: new Date().toLocaleString(), by: sessionUser
+			};
+
+			residents[activeIndex].history.unshift(historyObj);
+			localStorage.setItem('biay_final_db', JSON.stringify(residents));
+			document.getElementById('t-purpose').value = "";
+			document.getElementById('t-notes').value = "";
+			document.getElementById('t-notes').classList.add('hidden');
+			loadLogs();
+		}
+
+		function loadLogs() {
+			const box = document.getElementById('v-history');
+			box.innerHTML = "<h4 style='font-size:14px; margin-bottom:10px;'>Administrative History</h4>";
+			residents[activeIndex].history.forEach((h, logIdx) => {
+				const d = document.createElement('div');
+				d.className = "log-card";
+				let viewAllBtn = (h.type === "Blotter") ? `<button class="view-all-btn" onclick="openFullReport(${logIdx})">VIEW FULL REPORT</button>` : '';
+				
+				d.innerHTML = `<strong>${h.type}</strong> <small style="float:right">${h.time}</small><br>
+							   <span style="font-size:11px; opacity:0.7">Assisted by: ${h.by}</span>
+							   ${h.note && h.type !== "Blotter" ? `<p style="color:var(--danger); margin:5px 0 0 0;">Note: ${h.note}</p>` : ''}
+							   ${viewAllBtn}`;
+				box.appendChild(d);
+			});
+		}
+
+		function openFullReport(logIdx) {
+			const r = residents[activeIndex];
+			const log = r.history[logIdx];
+			
+			document.getElementById('view-section').classList.add('hidden');
+			document.getElementById('blotter-report-view').classList.remove('hidden');
+			
+			document.getElementById('br-resident-info').innerHTML = `
+				<strong>${r.name}</strong><br>
+				${r.address}, ${r.purok}<br>
+				Contact: ${r.contact}
+			`;
+			document.getElementById('br-notes').innerText = log.note || "No detailed report provided.";
+			document.getElementById('br-date').innerText = log.time;
+			document.getElementById('br-officer').innerText = log.by;
+		}
+
+		function backToProfile() {
+			document.getElementById('blotter-report-view').classList.add('hidden');
+			document.getElementById('view-section').classList.remove('hidden');
+		}
+
+		function openForm() {
+			activeIndex = null;
+			document.getElementById('modal').classList.remove('hidden');
+			document.getElementById('view-section').classList.add('hidden');
+			document.getElementById('blotter-report-view').classList.add('hidden');
+			document.getElementById('form-section').classList.remove('hidden');
+			document.getElementById('f-title').innerText = "Register New Resident";
+			document.getElementById('fam-list-inputs').innerHTML = "";
+			document.querySelectorAll('#form-section input, #form-section textarea').forEach(el => el.value = "");
+		}
+
+		function editProfile() {
+			const r = residents[activeIndex];
+			document.getElementById('view-section').classList.add('hidden');
+			document.getElementById('form-section').classList.remove('hidden');
+			document.getElementById('f-title').innerText = "Edit Resident Profile";
+			document.getElementById('f-name').value = r.name;
+			document.getElementById('f-addr').value = r.address;
+			document.getElementById('f-bday').value = r.bday;
+			document.getElementById('f-bplace').value = r.bplace;
+			document.getElementById('f-age').value = r.age;
+			document.getElementById('f-sex').value = r.sex;
+			document.getElementById('f-purok').value = r.purok;
+			document.getElementById('f-contact').value = r.contact;
+			document.getElementById('f-job').value = r.job;
+			
+			// Parse family members for editing
+			document.getElementById('fam-list-inputs').innerHTML = "";
+			if(r.members) {
+				r.members.split(", ").forEach(member => {
+					const [role, name] = member.split(": ");
+					if(role && name) addFamInput(role, name);
+				});
+			}
+		}
+
+		function submitResident() {
+			const rData = {
+				name: document.getElementById('f-name').value,
+				address: document.getElementById('f-addr').value,
+				bday: document.getElementById('f-bday').value,
+				bplace: document.getElementById('f-bplace').value,
+				age: document.getElementById('f-age').value,
+				sex: document.getElementById('f-sex').value,
+				purok: document.getElementById('f-purok').value,
+				contact: document.getElementById('f-contact').value,
+				job: document.getElementById('f-job').value,
+				members: getFamilyData(),
+				history: activeIndex !== null ? residents[activeIndex].history : []
+			};
+			if(activeIndex === null) residents.push(rData);
+			else residents[activeIndex] = rData;
+			localStorage.setItem('biay_final_db', JSON.stringify(residents));
+			closeModal(); loadData();
+		}
+
+		function calcAge() {
+			const b = new Date(document.getElementById('f-bday').value);
+			if (isNaN(b.getTime())) return;
+			const age = Math.abs(new Date(Date.now() - b.getTime()).getUTCFullYear() - 1970);
+			document.getElementById('f-age').value = age;
+		}
+
+		function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+	</script>
+</body>
+</html>
